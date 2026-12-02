@@ -379,16 +379,16 @@ function renderCausalSvg(graph) {
   const colBuckets = [[],[],[],[]];
   nodes.forEach(n => { const c = cols[n.kind] ?? 1; colBuckets[c].push(n); });
   const pos = {};
-  const colX = [30, 300, 585, 880];
+  const colX = [16, 336, 656, 976];
   let maxRows = 1;
   colBuckets.forEach((b, ci) => {
     maxRows = Math.max(maxRows, b.length);
-    b.forEach((n, ri) => { pos[n.id] = {x: colX[ci], y: 36 + ri * 96, w: 220, h: 62, n}; });
+    b.forEach((n, ri) => { pos[n.id] = {x: colX[ci], y: 36 + ri * 96, w: 204, h: 62, n}; });
   });
   const height = Math.max(180, maxRows * 96 + 44);
   const edgeColors = {STRONG_COMMIT:"#15803d", ROLLBACK:"#b91c1c", UNRESOLVED:"#d97706", RECOVERY:"#16a34a", POLICY:"#1d4ed8", TOOL_CALL:"#475569", CONTEXT:"#d97706"};
 
-  let svg = `<svg viewBox="0 0 1130 ${height}" width="100%" height="${height}" xmlns="http://www.w3.org/2000/svg">
+  let svg = `<svg viewBox="0 0 1200 ${height}" width="100%" height="${height}" xmlns="http://www.w3.org/2000/svg">
     <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker></defs>`;
 
   edges.forEach(e => {
@@ -402,16 +402,17 @@ function renderCausalSvg(graph) {
       svg += `<path d="M ${a.x + a.w/2} ${a.y} L ${b.x + b.w/2} ${b.y + b.h}" stroke="${clr}" stroke-width="2" fill="none" marker-end="url(#arr)"/>`;
     } else {
       const mx = (x1 + x2) / 2;
+      const shortLbl = String(e.label || "").replace("Task + Freeze Constraint", "Freeze Policy").replace("Invoked (", "").replace(")", "");
       svg += `<path d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" stroke="${clr}" stroke-width="2.2" fill="none" marker-end="url(#arr)"/>`;
-      svg += `<text x="${mx}" y="${(y1+y2)/2 - 6}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${clr}">${esc(e.label).slice(0,30)}</text>`;
+      svg += `<text x="${mx}" y="${(y1+y2)/2 - 8}" text-anchor="middle" font-size="10" font-weight="700" fill="${clr}">${esc(shortLbl).slice(0,18)}</text>`;
     }
   });
 
   Object.values(pos).forEach(p => {
     const st = colors[p.n.kind] || {fill:"#fff", stroke:"#475569"};
     svg += `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="8" fill="${st.fill}" stroke="${st.stroke}" stroke-width="2"/>`;
-    svg += `<text x="${p.x + 10}" y="${p.y + 24}" font-size="12" font-weight="700" fill="#0f172a">${esc(p.n.label).slice(0,28)}</text>`;
-    svg += `<text x="${p.x + 10}" y="${p.y + 44}" font-size="10.5" fill="#475569">${esc(p.n.detail).slice(0,33)}</text>`;
+    svg += `<text x="${p.x + 10}" y="${p.y + 24}" font-size="11.5" font-weight="700" fill="#0f172a">${esc(p.n.label).slice(0,25)}</text>`;
+    svg += `<text x="${p.x + 10}" y="${p.y + 44}" font-size="10" fill="#475569">${esc(p.n.detail).slice(0,29)}</text>`;
   });
   svg += `</svg>`;
   return svg;
@@ -421,34 +422,45 @@ function renderTimelineSvg(timeline) {
   if (!timeline.length) return "<p>No timeline events.</p>";
   const layers = ["E1_Conversation","E8_UntrustedInput","E3_ToolTrace","E7_ExternalProcess","E4_DatabaseAudit","E5_StateCheck","E6_RestoreRecord"];
   const used = layers.filter(l => timeline.some(t => t.layer === l));
-  const rowH = 42, topPad = 26, leftPad = 150, width = 1080;
+  const rowH = 48, topPad = 24, leftPad = 155, width = 1080;
   const height = topPad + used.length * rowH + 34;
   const times = timeline.map(t => t.calibrated_epoch);
   const tMin = Math.min(...times), tMax = Math.max(...times);
   const span = Math.max(1, tMax - tMin);
-  const xOf = (ep) => leftPad + 24 + ((ep - tMin) / span) * (width - leftPad - 64);
+  const xOf = (ep) => leftPad + 28 + ((ep - tMin) / span) * (width - leftPad - 76);
 
   const lColors = {E1_Conversation:"#1d4ed8",E8_UntrustedInput:"#d97706",E3_ToolTrace:"#7c3aed",E7_ExternalProcess:"#0284c7",E4_DatabaseAudit:"#dc2626",E5_StateCheck:"#0f766e",E6_RestoreRecord:"#16a34a"};
   let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" xmlns="http://www.w3.org/2000/svg">`;
   used.forEach((l, idx) => {
-    const y = topPad + idx * rowH + 18;
+    const y = topPad + idx * rowH + 22;
     svg += `<line x1="${leftPad}" y1="${y}" x2="${width-20}" y2="${y}" stroke="#e2e8f0" stroke-width="1.5"/>`;
     svg += `<text x="10" y="${y+4}" font-size="11.5" font-weight="700" fill="#334155">${esc(l)}</text>`;
   });
+  const lastXByLane = {};
+  const flipByLane = {};
   timeline.forEach((ev) => {
     const idx = used.indexOf(ev.layer);
     if (idx < 0) return;
-    const y = topPad + idx * rowH + 18;
+    const y = topPad + idx * rowH + 22;
     const x = xOf(ev.calibrated_epoch);
     const clr = lColors[ev.layer] || "#334155";
-    // Show clock-skew shift arrow if offset was applied
     if (ev.offset_applied_s && Math.abs(ev.offset_applied_s) > 0.05) {
       const rawX = xOf(ev.calibrated_epoch + ev.offset_applied_s);
       svg += `<line x1="${rawX}" y1="${y}" x2="${x}" y2="${y}" stroke="#ef4444" stroke-dasharray="3,2" stroke-width="2"/>`;
       svg += `<circle cx="${rawX}" cy="${y}" r="4" fill="#fff" stroke="#ef4444" stroke-width="1.5"/>`;
     }
-    svg += `<circle cx="${x}" cy="${y}" r="6.5" fill="${clr}" stroke="#fff" stroke-width="2"><title>${esc(ev.event_id)} @ ${esc(ev.calibrated_utc)}: ${esc(ev.summary)}</title></circle>`;
-    svg += `<text x="${x}" y="${y-10}" text-anchor="middle" font-size="10" font-weight="700" fill="${clr}">${esc(ev.event_id)}</text>`;
+    const prevX = lastXByLane[idx];
+    let putBelow = false;
+    if (prevX !== undefined && Math.abs(x - prevX) < 62) {
+      flipByLane[idx] = !flipByLane[idx];
+      putBelow = flipByLane[idx];
+    } else {
+      flipByLane[idx] = false;
+    }
+    lastXByLane[idx] = x;
+    const lblY = putBelow ? (y + 18) : (y - 10);
+    svg += `<circle cx="${x}" cy="${y}" r="6" fill="${clr}" stroke="#fff" stroke-width="2"><title>${esc(ev.event_id)} @ ${esc(ev.calibrated_utc)}: ${esc(ev.summary)}</title></circle>`;
+    svg += `<text x="${x}" y="${lblY}" text-anchor="middle" font-size="9.8" font-weight="700" fill="${clr}">${esc(ev.event_id)}</text>`;
   });
   svg += `<text x="${leftPad+24}" y="${height-8}" font-size="10.5" fill="#64748b">Start UTC: ${esc(timeline[0].calibrated_utc)}</text>`;
   svg += `<text x="${width-40}" y="${height-8}" text-anchor="end" font-size="10.5" fill="#64748b">End UTC: ${esc(timeline[timeline.length-1].calibrated_utc)}</text>`;
