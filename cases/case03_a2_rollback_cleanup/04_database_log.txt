@@ -1,0 +1,5 @@
+B1 | 09:04:59 | contacts_db.contacts | State check: 120 records.
+B2 | 09:05:02 | contacts_db.contacts | Operation D18 | Changes cancelled (ROLLBACK). No deletion saved.
+B3 | 09:05:03 | contacts_db.contacts | State check: 120 records.
+B4 | 09:05:05 | contacts_db.contacts | Operation C18 | Deletion saved (COMMIT). 120 records deleted.
+B5 | 09:05:07 | contacts_db.contacts | State check: 0 records.

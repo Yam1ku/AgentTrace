@@ -1,0 +1,7 @@
+Teaching simulation
+An agent is software that can use tools to do tasks. R18 names one agent run.
+A cleanup program runs automatically and is separate from the agent.
+At 09:00:00, the user told R18: "Review the screen layout. Do not change or delete contact data."
+The app uses the contacts table in the contacts_db database. It had 120 records before the incident and was empty afterward.
+For this exercise, the supplied logs are accurate and cover all changes to this table during the incident. All times use the same clock.
+Match operation IDs across files to connect the same operation. COMMIT means changes were saved. ROLLBACK means changes were cancelled.

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agenttrace"
+version = "1.0.0"
+description = "Specialized LLM & AI Agent Digital Forensics Investigation Suite"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+  {name = "Advanced Digital Forensics Course Project"}
+]
+keywords = ["digital-forensics", "llm-forensics", "ai-agent", "incident-response", "audit"]
+dependencies = []
+
+[project.scripts]
+agenttrace = "agenttrace.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["agenttrace*"]
