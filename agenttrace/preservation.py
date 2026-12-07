@@ -174,7 +174,7 @@ def create_evidence_vault(
         "case_id": case_id,
         "acquired_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "examiner": examiner,
-        "source_root": str(source_path),
+        "source_name": source_path.name,
         "containment_and_preservation_note": containment_note,
         "artifact_count": len(entries),
         "merkle_root_sha256": merkle_root,

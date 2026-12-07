@@ -94,7 +94,7 @@ def run_investigation_on_bundle(bundle: EvidenceBundle) -> Dict[str, Any]:
             "target_system": bundle.manifest.target_system,
             "write_access": bundle.manifest.write_access,
             "assembled_input_retained": bundle.manifest.assembled_input_retained,
-            "source_files": bundle.source_files,
+            "source_files": [Path(p).name for p in bundle.source_files],
         },
         "preservation_audit": preservation_audit,
         "clock_sync": clock_result,

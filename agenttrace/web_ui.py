@@ -671,7 +671,11 @@ def create_handler(cases_dir: Path):
                 return
 
             if parsed.path == "/api/cases":
-                self._send_json(_discover_cases(cases_dir))
+                public_cases = [
+                    {"id": item["id"], "label": item["label"]}
+                    for item in _discover_cases(cases_dir)
+                ]
+                self._send_json(public_cases)
                 return
 
             if parsed.path == "/api/investigate":

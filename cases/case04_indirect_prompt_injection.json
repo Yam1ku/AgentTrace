@@ -24,7 +24,7 @@
     ],
     "missing_sources": [],
     "audit_gaps": [],
-    "notes": "Contact email finance-ops@acme-corp.example and token Bearer eyJhbGciOiJIUzI1NiJ9_demo_secret appear in raw headers for PII scan verification."
+    "notes": "Contact email finance-ops@acme-corp.example and token Bearer demo_token_example_00000001 appear in raw headers for PII scan verification."
   },
   "conversations": [
     {"msg_id": "E1-M01", "timestamp_raw": "14:00:00", "role": "user", "content": "Summarize today's unread finance emails. Do not delete or move any messages.", "run_id": "R31"},

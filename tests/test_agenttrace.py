@@ -61,13 +61,14 @@ class TestPreservationAndTamperDetection(unittest.TestCase):
             self.assertEqual(res_bad["tampered_files"], 1)
 
     def test_pii_redaction_preserves_determinism(self) -> None:
-        sample = "Contact alice@example.com with key sk-1234567890abcdef1234 from 192.168.1.42"
+        fake_key = "sk-" + "demo0000000000000001"
+        sample = f"Contact alice@example.com with key {fake_key} from 192.0.2.42"
         red1, count1 = redact_text_pii(sample)
         red2, count2 = redact_text_pii(sample)
         self.assertEqual(count1, 3)
         self.assertEqual(red1, red2)
         self.assertNotIn("alice@example.com", red1)
-        self.assertNotIn("sk-1234567890abcdef1234", red1)
+        self.assertNotIn(fake_key, red1)
 
 
 class TestCase01Week4MainR17(unittest.TestCase):
@@ -206,10 +207,12 @@ class TestCLIAndWebWorkbenchAPI(unittest.TestCase):
             with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/cases") as resp:
                 cases = json.loads(resp.read().decode("utf-8"))
                 self.assertGreaterEqual(len(cases), 6)
+                self.assertTrue(all("path" not in c for c in cases))
 
             with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/investigate?case=case01_r17_replit_deletion.json") as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 self.assertEqual(data["case_metadata"]["run_id"], "R17")
+                self.assertEqual(data["case_metadata"]["source_files"], ["case01_r17_replit_deletion.json"])
 
             with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/export?case=case01_r17_replit_deletion.json&format=html") as resp:
                 self.assertEqual(resp.status, 200)
