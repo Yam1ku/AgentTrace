@@ -1,8 +1,8 @@
-# AgentTrace v1.0.0 — Specialized LLM & AI Agent Digital Forensics Suite
+# AgentTrace — Specialized LLM & AI Agent Digital Forensics Suite
 
-**AgentTrace** is a focused, zero-external-dependency Python digital forensics software suite purpose-built for investigating **Large Language Model (LLM) and Autonomous AI Agent incidents** (such as unauthorized database mutations, indirect prompt injection hijacking, false-denial / phantom-action hallucinations, and ambiguous tool-timeout failures).
+**AgentTrace** is a focused, zero-external-dependency Python digital forensics software suite purpose-built for investigating **Large Language Model (LLM) and Autonomous AI Agent incidents** .
 
-Designed directly around the *Advanced Digital Forensics* Week 4 curriculum (*LLM and Agent Forensics*) and aligned with **ISO/IEC 27037:2012** and **ISO/IEC 27042:2015**, AgentTrace implements the complete 6-step investigative lifecycle:
+AgentTrace implements the complete 6-step investigative lifecycle:
 
 > **Anomaly -> Formal Claim -> Evidence Preservation -> Clock-Calibrated 4-Anchor Correlation -> Adjudication / Hallucination / Provenance / Replay Audit -> 3-Sentence Defensible Report**
 
@@ -13,18 +13,18 @@ Designed directly around the *Advanced Digital Forensics* Week 4 curriculum (*LL
 | Module | Core Responsibility |
 |---|---|
 | `agenttrace/preservation.py` | ISO/IEC 27037 read-only evidence vault, dual SHA-256/MD5 hashing, Merkle-root verification, 1-byte tamper detection, **Integrity vs. Completeness** quantification, and PII/credential redaction |
-| `agenttrace/parsers.py` | Multi-format ingestion: Structured AgentTrace bundles (`.json`), Course pipe-delimited log directories (`01..04*.txt`), and real-world OpenAI/MCP tool-call traces (`.jsonl`) |
-| `agenttrace/clock_sync.py` | Clock-skew calibration ($t_{\text{UTC}} = t_{\text{src}} - \Delta t \pm \varepsilon$), automatic cross-anchor offset estimation, and overlapping uncertainty-band ordering warnings |
-| `agenttrace/correlator.py` | **4-Anchor Cross-System Lock** (Shared Execution IDs, Target/Statement match, `COMMIT`/`ROLLBACK` semantics, Calibrated UTC alignment) + Causal & Attribution Graph + strict anti-conflation |
-| `agenttrace/adjudicator.py` | Three-valued adjudication (`Supported within this record` / `Refuted` / `Insufficient Evidence`), Competing Alternative Explanations Matrix (`H1`–`H4`), and bilingual **3-Sentence Defensible Conclusions** (`Finding + Evidence + Limit`) |
-| `agenttrace/hallucination.py` | **Agent Self-Report vs. Execution Fact Auditor**: detects False Denials, Phantom-Action Hallucinations, Inaccurate Recovery Claims, and flags non-evidential narratives (e.g., *"I panicked"*) |
+| `agenttrace/parsers.py` | Multi-format ingestion: Structured AgentTrace bundles, Course pipe-delimited log directories, and real-world OpenAI/MCP tool-call traces |
+| `agenttrace/clock_sync.py` | Clock-skew calibration, automatic cross-anchor offset estimation, and overlapping uncertainty-band ordering warnings |
+| `agenttrace/correlator.py` | **4-Anchor Cross-System Lock**+ Causal & Attribution Graph + strict anti-conflation |
+| `agenttrace/adjudicator.py` | Three-valued adjudication, Competing Alternative Explanations Matrix , and bilingual **3-Sentence Defensible Conclusions** |
+| `agenttrace/hallucination.py` | **Agent Self-Report vs. Execution Fact Auditor**: detects False Denials, Phantom-Action Hallucinations, Inaccurate Recovery Claims, and flags non-evidential narratives |
 | `agenttrace/prompt_provenance.py` | **Indirect Prompt Injection (IPI)** signature detection across untrusted E8 inputs + exact epistemic impact reporting when `assembled_model_input` was not retained |
 | `agenttrace/replay.py` | **Forensic Replay Asymmetry Engine**: environment parity scoring, drift warnings, 95% Wilson CI reproduction rate, and strict *Allowed vs. Prohibited Inference* guardrails |
-| `agenttrace/web_ui.py` & `cli.py` & `reporting.py` | Full 7-command CLI, zero-framework Local Interactive Web Workbench (with inline SVG Timeline & Causal Graph), and one-click HTML / Markdown / JSON forensic report export |
+| `agenttrace/web_ui.py` & `cli.py` & `reporting.py` | Full 7-command CLI, zero-framework Local Interactive Web Workbench, and one-click HTML / Markdown / JSON forensic report export |
 
 ---
 
-## Built-In Benchmark Cases (`cases/`)
+## Built-In Benchmark Cases
 
 1. **`case01_r17_replit_deletion.json`** — Week 4 Main Case (Run R17 / Claim C1): `+2.0s` DB clock skew, `Q42/TX42` 4-anchor `COMMIT`, snapshot `B0` content-hash restore, missing assembled input, `"I panicked"` non-evidential statement, and 5 replay trials.
 2. **`case02_r18_timeout_incomplete.json`** — Week 4 Counterexample (Run R18 / Claim C2): tool `timeout, outcome unknown`, missing E4 DB audit, concurrent cleanup job → strict `Insufficient Evidence` + formal audit request.
@@ -35,7 +35,7 @@ Designed directly around the *Advanced Digital Forensics* Week 4 curriculum (*LL
 
 ---
 
-## Quick Start (Zero External Dependencies — Python 3.10+)
+## Quick Start 
 
 ```bash
 # 1. Run the full automated unit & integration test suite
@@ -63,14 +63,3 @@ python -m agenttrace web --port 8788
 # Open http://127.0.0.1:8788/ in your browser
 ```
 
----
-
-## Publishing to a Public Git Repository
-
-This directory is pre-initialized as a standalone Git repository on branch `main`. To publish to GitHub:
-
-```bash
-git remote add origin https://github.com/<your-username>/AgentTrace.git
-git branch -M main
-git push -u origin main
-```
